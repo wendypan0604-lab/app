@@ -1,0 +1,3136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skywork Mobile Prototype</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --ink: #040b1a;
+      --muted: #8f98a6;
+      --card: #ffffff;
+      --soft: #f8f9fb;
+      --line: #edf0f4;
+      --blue: #5360ff;
+      --dark: #020918;
+      --purple: #6a48ff;
+      --page-margin: 16px;
+      --content-width: calc(100% - 32px);
+      --card-width: var(--content-width);
+      --tabbar-h: 78px;
+      --safe-bottom: 24px;
+      --radius-page: 20px;
+      --radius-card: 16px;
+      --radius-control: 12px;
+      --radius-tag: 8px;
+      --shadow-card: 0 1px 6px rgba(0,8,24,.04);
+      --shadow-float: 0 3px 12px rgba(0,8,24,.12);
+      --text-status: 16px;
+      --text-brand: 24px;
+      --text-page-title: 18px;
+      --text-hero: 24px;
+      --text-title: 16px;
+      --text-body: 14px;
+      --text-callout: 15px;
+      --text-meta: 12px;
+      --text-caption: 12px;
+      --text-button: 15px;
+      --weight-title: 500;
+      --weight-medium: 500;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #dfe3ea;
+      font-family: "Outfit", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .phone {
+      width: min(100vw, 402px);
+      height: min(100vh, 874px);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: 0 24px 80px rgba(0,0,0,.22);
+    }
+
+    @media (max-width: 430px) {
+      body { display: block; background: var(--bg); }
+      .phone { width: 100vw; height: 100vh; box-shadow: none; }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .screen.active { display: block; }
+
+    .status {
+      height: 58px;
+      padding: 25px 42px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-weight: 600;
+      font-size: var(--text-status);
+      line-height: 1;
+    }
+
+    .ios-status-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #000;
+    }
+
+    .ios-signal {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .ios-signal i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: #000;
+    }
+
+    .ios-signal i:nth-child(1) { height: 5px; }
+    .ios-signal i:nth-child(2) { height: 8px; }
+    .ios-signal i:nth-child(3) { height: 11px; }
+    .ios-signal i:nth-child(4) { height: 13px; }
+
+    .ios-status-right svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: #000;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ios-battery {
+      min-width: 26px;
+      height: 14px;
+      padding: 1px 5px 0;
+      border-radius: 6px;
+      background: #000;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .topbar {
+      height: 64px;
+      padding: 14px var(--page-margin) 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-size: var(--text-page-title);
+      font-weight: 500;
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: var(--text-brand);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+
+    .notification {
+      position: relative;
+    }
+
+    .notification::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff433a;
+      border: 2px solid #fff;
+    }
+
+    .ui-icon {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .ui-icon-sm {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.25;
+    }
+
+    .ui-icon-lg {
+      width: 28px;
+      height: 28px;
+      stroke-width: 2.1;
+    }
+
+    .hamburger,
+    .back {
+      width: 26px;
+      height: 26px;
+      position: relative;
+    }
+
+    .hamburger::before,
+    .hamburger::after,
+    .hamburger span {
+      content: "";
+      position: absolute;
+      left: 1px;
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 3px;
+    }
+
+    .hamburger::before { top: 5px; }
+    .hamburger span { top: 12px; }
+    .hamburger::after { top: 19px; }
+
+    .back::before,
+    .back::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      width: 20px;
+      height: 3px;
+      background: currentColor;
+      border-radius: 3px;
+      transform-origin: left center;
+    }
+
+    .back::before { top: 13px; transform: rotate(-45deg); }
+    .back::after { top: 13px; transform: rotate(45deg); }
+
+    .plan-pill {
+      height: 34px;
+      min-width: 102px;
+      padding: 0 14px;
+      border: 1px solid #cfbfff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255,255,255,.62);
+      color: #5a6576;
+      font-size: var(--text-body);
+      font-weight: 400;
+      box-shadow: inset 0 0 0 1px rgba(127,95,255,.05);
+    }
+
+    .plan-pill b {
+      color: var(--purple);
+      font-weight: 500;
+    }
+
+    .bell {
+      position: relative;
+      width: 26px;
+      height: 30px;
+      border: 2px solid var(--ink);
+      border-bottom: 0;
+      border-radius: 14px 14px 8px 8px;
+      margin: 1px 2px 0 0;
+    }
+
+    .bell::before {
+      content: "";
+      width: 20px;
+      height: 2px;
+      background: var(--ink);
+      position: absolute;
+      left: 3px;
+      bottom: 2px;
+      border-radius: 5px;
+    }
+
+    .bell::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #ff433a;
+      position: absolute;
+      top: -3px;
+      right: -5px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+    }
+
+    .home {
+      background:
+        radial-gradient(circle at 76% 0%, rgba(180,163,255,.56), transparent 21%),
+        radial-gradient(circle at 37% 15%, rgba(214,220,255,.72), transparent 29%),
+        var(--bg);
+    }
+
+    .hero {
+      margin-top: 76px;
+      padding: 0 var(--page-margin);
+      text-align: center;
+      color: #172033;
+      font-size: 22px;
+      line-height: 1.32;
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      width: var(--content-width);
+      margin: 10px auto 0;
+      text-align: center;
+      color: #7d8795;
+      font-size: var(--text-body);
+      line-height: 1.45;
+    }
+
+    .suggest-section {
+      width: 100%;
+      margin-top: 34px;
+    }
+
+    .suggest-title {
+      width: var(--content-width);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #202938;
+      font-size: var(--text-title);
+      font-weight: 500;
+    }
+
+    .suggest-close {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      color: #8a93a1;
+    }
+
+    .suggest-close .ui-icon {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.1;
+    }
+
+    .suggest-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 var(--page-margin) 6px;
+      scrollbar-width: none;
+    }
+
+    .suggest-scroll::-webkit-scrollbar { display: none; }
+
+    .suggest-card {
+      flex: 0 0 292px;
+      min-height: 112px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(234,237,242,.84);
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      color: #222b3a;
+      box-shadow: 0 4px 14px rgba(11,20,38,.04);
+    }
+
+    .suggest-preview {
+      width: 78px;
+      height: 58px;
+      border-radius: 14px;
+      background: #f2f4f7;
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: #5360ff;
+    }
+
+    .suggest-preview::before,
+    .suggest-preview::after {
+      content: "";
+      position: absolute;
+      width: 52px;
+      height: 38px;
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(16,24,40,.08);
+    }
+
+    .suggest-preview::before {
+      transform: rotate(-8deg) translate(-7px, 2px);
+    }
+
+    .suggest-preview::after {
+      transform: rotate(7deg) translate(8px, -1px);
+    }
+
+    .suggest-preview .ui-icon {
+      position: relative;
+      z-index: 1;
+      width: 24px;
+      height: 24px;
+    }
+
+    .suggest-copy h3 {
+      margin: 0 0 4px;
+      font-size: var(--text-title);
+      line-height: 1.25;
+      font-weight: 500;
+    }
+
+    .suggest-copy p {
+      margin: 0 0 10px;
+      color: #7f8793;
+      font-size: var(--text-body);
+      line-height: 1.35;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: #f3f5f8;
+      color: #5d6674;
+      font-size: var(--text-caption);
+      line-height: 1;
+    }
+
+    .quick .skill-tag {
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(83,96,255,.1);
+      color: var(--blue);
+      font-size: 11px;
+      gap: 3px;
+    }
+
+    .quick .skill-tag .ui-icon {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2.4;
+    }
+
+    .composer {
+      width: var(--content-width);
+      margin: 36px auto 0;
+      min-height: 104px;
+      background: #fff;
+      border: 1px solid rgba(230,234,240,.95);
+      border-radius: var(--radius-card);
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-float);
+    }
+
+    .composer.placeholder-small { margin-top: 40px; }
+
+    .home > .composer.placeholder-small {
+      position: absolute;
+      left: var(--page-margin);
+      right: var(--page-margin);
+      bottom: calc(var(--tabbar-h) + 14px);
+      width: auto;
+      margin: 0;
+      min-height: 104px;
+      z-index: 8;
+    }
+
+    .placeholder {
+      color: #c5cad3;
+      font-size: var(--text-body);
+      font-weight: 400;
+    }
+
+    .composer-input {
+      width: 100%;
+      min-height: 34px;
+      max-height: 68px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: #182231;
+      font: inherit;
+      font-size: var(--text-body);
+      line-height: 1.45;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .composer-input::placeholder {
+      color: #c5cad3;
+      opacity: 1;
+    }
+
+    .selected-skills {
+      min-height: 28px;
+      margin: 0 0 8px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .selected-skills:not(:empty) {
+      display: flex;
+    }
+
+    .selected-skill {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: #f8f9fb;
+      border: 1px solid #e7ebf0;
+      color: #4d5665;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption);
+      line-height: 1;
+    }
+
+    .selected-skill::after {
+      content: "×";
+      margin-left: 2px;
+      color: #9aa2ae;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .selected-skill .ui-icon {
+      width: 13px;
+      height: 13px;
+      stroke-width: 2.2;
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .left-actions,
+    .right-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .round-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #303846;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 24px;
+    }
+
+    .round-plus svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .plug,
+    .mic {
+      width: 24px;
+      height: 24px;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 24px;
+    }
+
+    .mode {
+      height: 30px;
+      min-width: 60px;
+      padding: 0 11px;
+      border-radius: var(--radius-tag);
+      background: #fafbfc;
+      color: #2f3745;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--text-button);
+      font-weight: 400;
+    }
+
+    .skill-select {
+      height: 30px;
+      min-width: 74px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: #f7f8fa;
+      color: #2e3745;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: var(--text-button);
+      font-weight: 400;
+    }
+
+    .skill-select .ui-icon {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.2;
+    }
+
+    .chev-down {
+      width: 10px;
+      height: 10px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translateY(-3px);
+    }
+
+    .icon-svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .send {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      background: #d5d7de;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    .send .ui-icon {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.35;
+    }
+
+    .send.is-ready {
+      background: var(--dark);
+      box-shadow: 0 8px 18px rgba(0, 10, 28, .16);
+    }
+
+    .send.is-ready:active {
+      transform: scale(.96);
+    }
+
+    .category-grid {
+      width: var(--content-width);
+      margin: 28px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px 26px;
+      text-align: center;
+    }
+
+    .home > .category-grid {
+      position: absolute;
+      left: var(--page-margin);
+      right: var(--page-margin);
+      bottom: calc(var(--tabbar-h) + 132px);
+      width: auto;
+      margin: 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      text-align: left;
+      scrollbar-width: none;
+      z-index: 7;
+    }
+
+    .home > .category-grid::-webkit-scrollbar { display: none; }
+
+    .home > .category-grid .cat {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255,255,255,.58);
+      border: 1px solid rgba(235,238,243,.82);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #687284;
+    }
+
+    .home > .category-grid .cat .circle {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      border-radius: 6px;
+      background: transparent !important;
+      color: currentColor;
+    }
+
+    .home > .category-grid .cat .circle .ui-icon {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+    }
+
+    .home > .category-grid .cat span {
+      color: inherit;
+      font-size: var(--text-caption);
+      line-height: 1;
+    }
+
+    .cat .circle {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-control);
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .cat .circle .ui-icon {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.15;
+    }
+
+    .cat span {
+      display: block;
+      color: #4a5567;
+      font-size: var(--text-meta);
+      line-height: 1;
+    }
+
+    .quick-row {
+      position: absolute;
+      left: var(--page-margin);
+      right: var(--page-margin);
+      bottom: 135px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-row::-webkit-scrollbar { display: none; }
+
+    .quick {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255,255,255,.58);
+      border: 1px solid rgba(235,238,243,.82);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #687284;
+      font-size: var(--text-caption);
+    }
+
+    .quick b { display: grid; place-items: center; line-height: 1; }
+
+    .quick b .ui-icon {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+    }
+
+    .tabbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--tabbar-h);
+      background: rgba(250,251,253,.96);
+      border-top: 1px solid rgba(230,234,240,.72);
+      backdrop-filter: blur(18px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: start;
+      padding-top: 13px;
+      color: #8a94a3;
+      z-index: 10;
+    }
+
+    .tab {
+      display: grid;
+      place-items: center;
+      height: 32px;
+    }
+
+    .tab svg,
+    .line-icon {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab.active { color: var(--ink); }
+
+    .tab.active .tab-bg {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-tag);
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .simple-page .title-row {
+      height: 96px;
+      padding: 24px var(--page-margin) 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-size: var(--text-page-title);
+      font-weight: 500;
+    }
+
+    .empty {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 410px;
+      text-align: center;
+      color: #536071;
+      font-size: var(--text-body);
+      letter-spacing: 1px;
+    }
+
+    .empty-art {
+      margin: 0 auto 18px;
+      width: 84px;
+      height: 74px;
+      position: relative;
+    }
+
+    .blob {
+      width: 58px;
+      height: 56px;
+      margin: 12px auto 0;
+      background: #5360ff;
+      border-radius: 24px 24px 12px 12px;
+      position: relative;
+    }
+
+    .blob::before,
+    .blob::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      top: 21px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px #d5d8ff;
+    }
+
+    .blob::before { left: 17px; }
+    .blob::after { right: 17px; }
+
+    .blob span {
+      position: absolute;
+      left: 25px;
+      top: 34px;
+      width: 16px;
+      height: 8px;
+      border: 3px solid #fff;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .voice-header {
+      padding: 24px var(--page-margin) 0;
+      height: 120px;
+    }
+
+    .voice-headline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-page-title);
+      font-weight: 500;
+    }
+
+    .device {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: var(--text-body);
+      font-weight: 400;
+    }
+
+    .device svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .filter {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #384150;
+      font-size: var(--text-button);
+    }
+
+    .list-card {
+      display: block;
+      width: calc(100% - (var(--page-margin) * 2));
+      inline-size: calc(100% - (var(--page-margin) * 2));
+      max-width: none;
+      min-height: 67px;
+      margin: 0 var(--page-margin);
+      background: #fff;
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      color: #3e4653;
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    .anonymous-empty {
+      display: none;
+      margin: 96px var(--page-margin) 0;
+      color: #9aa3af;
+      text-align: center;
+      font-size: var(--text-body);
+    }
+
+    .project-top .anonymous-empty {
+      margin-top: 76px;
+    }
+
+    .phone.is-anonymous .auth-only {
+      display: none !important;
+    }
+
+    .phone.is-anonymous .anonymous-empty,
+    .phone.is-anonymous .anon-only {
+      display: block;
+    }
+
+    .phone.is-anonymous .avatar-row.anon-only,
+    .phone.is-anonymous .profile-card.anon-only {
+      display: flex;
+    }
+
+    .phone:not(.is-anonymous) .anon-only {
+      display: none !important;
+    }
+
+    .list-title {
+      width: 100%;
+      font-size: var(--text-title);
+      line-height: 1.25;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .list-title .ui-icon {
+      width: 18px;
+      height: 18px;
+      color: #ffbf30;
+      flex: 0 0 auto;
+    }
+
+    .list-meta {
+      color: #9ba3af;
+      font-size: var(--text-meta);
+    }
+
+    .no-more {
+      color: #a3acb8;
+      text-align: center;
+      margin-top: 28px;
+      font-size: var(--text-callout);
+      font-weight: 500;
+    }
+
+    .floating-create {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--tabbar-h) + 18px);
+      transform: translateX(-50%);
+      width: 185px;
+      height: 44px;
+      padding: 6px 24px;
+      border-radius: 14px;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: var(--text-title);
+      font-weight: 500;
+      z-index: 9;
+    }
+
+    .create-icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile {
+      padding: 0 var(--page-margin) calc(var(--tabbar-h) + 24px);
+    }
+
+    #profile {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    #profile::-webkit-scrollbar { display: none; }
+
+    .profile .title-row {
+      padding-left: 0;
+      padding-right: 0;
+      height: 76px;
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 20px;
+      font-weight: 500;
+      margin: 4px 8px 16px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 55% 48%, #071020 0 22%, transparent 23%), #ee4dd4;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar::before {
+      content: "";
+      position: absolute;
+      width: 76px;
+      height: 26px;
+      background: #061020;
+      transform: rotate(-14deg);
+      top: 22px;
+      left: -9px;
+    }
+
+    .membership {
+      width: 100%;
+      height: 102px;
+      border-radius: var(--radius-card);
+      margin: 0 0 12px;
+      position: relative;
+      overflow: visible;
+      background: #dfe3f4;
+      border: 1px solid #c8cef7;
+      padding: 12px 8px 40px 12px;
+    }
+
+    .membership h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .membership p {
+      margin: 0;
+      color: #687386;
+      font-size: var(--text-meta);
+    }
+
+    .upgrade {
+      position: absolute;
+      right: 10px;
+      top: 13px;
+      width: auto;
+      height: 28px;
+      padding: 0 10px;
+      background: #161d2a;
+      color: #fff;
+      border-radius: var(--radius-tag);
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .usage-card {
+      position: static;
+      width: 100%;
+      height: auto;
+      min-height: 92px;
+      margin: 8px 0 12px;
+      background: rgba(255,255,255,.9);
+      border-radius: var(--radius-card);
+      padding: 14px 12px 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .usage-head {
+      display: flex;
+      justify-content: space-between;
+      color: #3a4352;
+      font-size: var(--text-button);
+      font-weight: 500;
+    }
+
+    .usage-head span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .usage-head span:last-child {
+      font-weight: 400;
+      color: #89929f;
+    }
+
+    .bar {
+      height: 6px;
+      background: #020918;
+      border-radius: 10px;
+      margin: 12px 0 10px;
+    }
+
+    .remaining {
+      color: #8f98a6;
+      font-size: var(--text-meta);
+    }
+
+    .subscribe {
+      text-align: center;
+      color: #8f98a6;
+      font-size: var(--text-meta);
+      margin-top: 8px;
+    }
+
+    .profile-card {
+      width: 100%;
+      max-width: none;
+      margin-left: 0;
+      margin-right: 0;
+      margin-top: 0;
+      margin-bottom: 8px;
+      min-height: 56px;
+      border-radius: var(--radius-card);
+      background: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #3a4352;
+    }
+
+    .profile-card h3 {
+      margin: 0 0 5px;
+      font-size: var(--text-button);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .profile-card p {
+      margin: 0;
+      color: #9aa2ae;
+      font-size: var(--text-meta);
+    }
+
+    .task-title {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .task-title .task-icon {
+      display: grid;
+      place-items: center;
+      color: #303846;
+      line-height: 1;
+    }
+
+    .task-title .task-icon .ui-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .task-title h3 {
+      margin: 0;
+    }
+
+    .chevron {
+      color: #98a1ad;
+      font-size: var(--text-page-title);
+      line-height: 1;
+    }
+
+    .mini-product {
+      width: 76px;
+      height: 58px;
+      position: relative;
+    }
+
+    .box {
+      position: absolute;
+      width: 31px;
+      height: 52px;
+      right: 15px;
+      top: 3px;
+      background: linear-gradient(150deg,#111,#787a7d);
+      border-radius: 2px;
+      box-shadow: -24px -4px 0 -3px #50555d;
+    }
+
+    .project-top {
+      background: #fff;
+    }
+
+    .project-top .topbar {
+      height: 64px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--page-margin);
+      position: relative;
+      font-size: var(--text-page-title);
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .project-top .icon-btn {
+      position: absolute;
+      left: 10px;
+      top: 14px;
+      color: #323b47;
+    }
+
+    .project-card {
+      margin: 15px 13px;
+      background: #fff;
+      border-radius: 17px;
+      padding: 23px 17px;
+      display: grid;
+      grid-template-columns: 52px 1fr 42px;
+      gap: 12px;
+      align-items: center;
+      min-height: 92px;
+    }
+
+    .doc-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .doc-logo::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.3);
+      transform: rotate(-10deg);
+    }
+
+    .doc-logo span {
+      z-index: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .doc-logo .ui-icon {
+      width: 25px;
+      height: 25px;
+      stroke-width: 2.1;
+    }
+
+    .project-title {
+      font-size: var(--text-button);
+      font-weight: 500;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-meta {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mini-pill {
+      min-width: 56px;
+      height: 30px;
+      border-radius: 11px;
+      background: #fafbfc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #4d5868;
+      font-size: var(--text-button);
+    }
+
+    .project-more {
+      align-self: start;
+      color: #9098a6;
+      text-align: right;
+      font-size: var(--text-page-title);
+      line-height: 10px;
+    }
+
+    .project-time {
+      color: #9aa2ae;
+      text-align: right;
+      font-size: var(--text-callout);
+      margin-top: 34px;
+    }
+
+    .drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(0,0,0,.42);
+    }
+
+    .drawer.active { display: block; }
+
+    .drawer-panel {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 85%;
+      background: #fff;
+      border-radius: 0 22px 22px 0;
+      padding: 0 18px;
+      transform: translateX(-100%);
+      animation: slideIn .22s ease forwards;
+    }
+
+    @keyframes slideIn { to { transform: translateX(0); } }
+
+    .drawer-title {
+      padding-top: 84px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-title);
+      font-weight: 500;
+    }
+
+    .drawer-search {
+      margin: 30px 0 25px;
+      height: 46px;
+      border-radius: 14px;
+      background: #f5f6f8;
+      color: #99a2ad;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: var(--text-callout);
+    }
+
+    .drawer-section {
+      color: #9aa2ae;
+      font-size: var(--text-caption);
+      margin-bottom: 12px;
+    }
+
+    .drawer-item {
+      min-height: 56px;
+      padding: 10px 0;
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      font-size: var(--text-callout);
+      font-weight: 500;
+      color: #303846;
+    }
+
+    .drawer-doc {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--blue);
+    }
+
+    .drawer-empty {
+      display: none;
+      padding: 12px 0;
+      color: #9aa2ae;
+      font-size: var(--text-body);
+    }
+
+    .dialog {
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .dialog .status,
+    .dialog .topbar {
+      background: #fff;
+    }
+
+    .dialog .topbar {
+      height: 64px;
+      padding: 18px 17px 0;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 13px;
+      font-size: var(--text-title);
+      font-weight: 500;
+      color: #343d4b;
+    }
+
+    .dialog-tools {
+      margin-left: auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .dialog-tools .ui-icon {
+      width: 25px;
+      height: 25px;
+      color: #303846;
+    }
+
+    .dialog-content {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 122px;
+      bottom: 202px;
+      overflow-y: auto;
+      padding: 18px 17px 26px;
+      color: #3d4654;
+      font-size: var(--text-title);
+      line-height: 1.55;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .dialog-content::-webkit-scrollbar { display: none; }
+
+    .dialog-content p {
+      margin: 0 0 8px;
+    }
+
+    .dialog-user-message {
+      width: fit-content;
+      max-width: 78%;
+      margin: 0 0 18px auto;
+      padding: 10px 14px;
+      border-radius: 17px 17px 4px 17px;
+      background: #f5f6f8;
+      color: #202938;
+      font-size: var(--text-body);
+      line-height: 1.4;
+    }
+
+    .dialog-login-card {
+      display: none;
+      margin: 0 -17px 18px;
+      padding: 22px 26px 24px;
+      background: #fff2f1;
+      border-top: 1px solid #fde5e3;
+      border-bottom: 1px solid #eadbda;
+      box-shadow: 0 2px 7px rgba(25, 36, 54, .09);
+    }
+
+    .dialog-login-card .login-warning-title {
+      margin-bottom: 18px;
+    }
+
+    .dialog-login-card.active {
+      display: block;
+    }
+
+    .dialog-result {
+      display: block;
+    }
+
+    .dialog.login-needed .dialog-result {
+      display: none;
+    }
+
+    .dialog-followups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .dialog-followups:empty {
+      display: none;
+    }
+
+    .login-required {
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .login-required .topbar {
+      height: 72px;
+      padding: 18px 16px 0;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      background: #fff;
+      font-size: var(--text-title);
+      font-weight: 500;
+    }
+
+    .login-required-title {
+      flex: 1;
+    }
+
+    .login-required-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-chip {
+      min-width: 44px;
+      height: 36px;
+      border-radius: 18px;
+      background: #f7f8fa;
+      display: grid;
+      place-items: center;
+      color: #111827;
+    }
+
+    .login-chip .ui-icon {
+      width: 21px;
+      height: 21px;
+    }
+
+    .user-bubble {
+      width: fit-content;
+      max-width: 72%;
+      margin: 46px 0 26px auto;
+      padding: 14px 20px;
+      border-radius: 19px 19px 4px 19px;
+      background: #f5f5f6;
+      color: #202938;
+      font-size: var(--text-title);
+      line-height: 1.3;
+    }
+
+    .login-warning {
+      margin: 0;
+      padding: 22px 26px 24px;
+      background: #fff2f1;
+      border-top: 1px solid #fde5e3;
+      border-bottom: 1px solid #eadbda;
+      box-shadow: 0 2px 7px rgba(25, 36, 54, .09);
+    }
+
+    .login-warning-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #d12a2f;
+      font-size: var(--text-button);
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .warning-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #d52e32;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .warning-login {
+      min-width: 124px;
+      height: 43px;
+      padding: 0 22px;
+      border-radius: 12px;
+      background: #242525;
+      color: #fff;
+      font-size: var(--text-button);
+      font-weight: 400;
+    }
+
+    .file-card {
+      margin-top: 18px;
+      margin-bottom: 12px;
+      background: #f8f9fb;
+      border-radius: 16px;
+      padding: 14px 10px 12px;
+      border: 1px solid #f0f1f4;
+    }
+
+    .file-head {
+      display: grid;
+      grid-template-columns: 42px 1fr 28px;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 17px;
+    }
+
+    .file-doc {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: var(--text-caption);
+      font-weight: 900;
+    }
+
+    .file-title {
+      font-size: var(--text-button);
+      font-weight: var(--weight-title);
+      line-height: 1.2;
+    }
+
+    .file-meta {
+      color: #9aa2ae;
+      font-size: var(--text-meta);
+      margin-top: 5px;
+    }
+
+    .preview {
+      height: 190px;
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid #edf0f4;
+      padding: 20px 23px;
+      overflow: hidden;
+      color: #141821;
+    }
+
+    .preview h4 {
+      margin: 5px 0 5px;
+      border-left: 3px solid #4285ff;
+      padding-left: 10px;
+      font-size: var(--text-caption);
+    }
+
+    .preview small {
+      color: #858d9b;
+      display: block;
+      padding-left: 13px;
+      margin-bottom: 25px;
+      font-size: 8px;
+    }
+
+    .preview-box {
+      height: 105px;
+      border-radius: 5px;
+      border: 1px solid #edf0f4;
+      padding: 18px;
+      font-size: 8px;
+      line-height: 1.8;
+    }
+
+    .file-actions {
+      min-height: 54px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      border-radius: 15px;
+      background: rgba(255,255,255,.84);
+    }
+
+    .file-actions .action {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: #35404e;
+      font-size: var(--text-title);
+    }
+
+    .file-actions .action .ui-icon {
+      width: 23px;
+      height: 23px;
+    }
+
+    .file-actions .download {
+      min-width: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: var(--text-button);
+      font-weight: var(--weight-medium);
+      padding: 0 14px;
+    }
+
+    .bottom-composer {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      min-height: 126px;
+      margin: 0;
+      box-shadow: 0 8px 28px rgba(0,0,0,.05);
+      z-index: 12;
+    }
+
+    .bottom-composer .placeholder { font-size: var(--text-body); }
+
+    .bottom-composer .composer-input {
+      max-height: 56px;
+    }
+
+    .dialog > .quick-row {
+      left: 17px !important;
+      right: 17px !important;
+      bottom: 153px !important;
+      z-index: 11;
+      background: linear-gradient(180deg, rgba(255,255,255,0), #fff 28%);
+      padding-top: 16px;
+    }
+
+    .kb-add {
+      font-size: var(--text-page-title);
+      font-weight: 400;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .file-open {
+      font-size: var(--text-page-title);
+      line-height: 1;
+    }
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      background: rgba(0,0,0,.55);
+    }
+
+    .modal.active { display: block; }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 25px 17px 34px;
+      animation: sheetUp .2s ease forwards;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: .85; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet h2 {
+      margin: 0 0 35px;
+      text-align: center;
+      font-size: var(--text-title);
+    }
+
+    .close {
+      position: absolute;
+      top: 27px;
+      right: 20px;
+      width: 28px;
+      height: 28px;
+      color: #7f8895;
+    }
+
+    .close::before,
+    .close::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 2px;
+      left: 0;
+      top: 13px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .close::before { transform: rotate(45deg); }
+    .close::after { transform: rotate(-45deg); }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin-bottom: 24px;
+    }
+
+    .source-tile {
+      height: 82px;
+      border-radius: 17px;
+      background: #fafbfc;
+      display: grid;
+      place-items: center;
+      color: #3f4855;
+      font-size: var(--text-button);
+      font-weight: 500;
+    }
+
+    .source-tile b {
+      display: grid;
+      place-items: center;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .source-list {
+      border-top: 1px solid #f0f2f5;
+      padding-top: 21px;
+    }
+
+    .source-row {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #3a4352;
+      font-size: var(--text-title);
+      font-weight: var(--weight-title);
+    }
+
+    .mcp-sheet {
+      top: 130px;
+      bottom: auto;
+      max-height: calc(100% - 130px);
+      overflow-y: auto;
+      padding-bottom: 34px;
+    }
+
+    .mcp-sheet h2 { margin-bottom: 20px; }
+
+    .connector-card {
+      min-height: 109px;
+      background: #fafbfc;
+      border-radius: 9px;
+      padding: 17px 20px;
+      margin-bottom: 13px;
+      display: grid;
+      grid-template-columns: 1fr 70px;
+      gap: 14px;
+    }
+
+    .connector-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--text-title);
+      font-weight: 400;
+      margin-bottom: 13px;
+    }
+
+    .google-icons { font-size: var(--text-button); letter-spacing: -2px; }
+
+    .connector-desc {
+      color: #8d96a4;
+      font-size: var(--text-body);
+      line-height: 1.55;
+    }
+
+    .connect-btn {
+      align-self: start;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--dark);
+      color: #fff;
+      font-size: var(--text-button);
+    }
+
+    .keyboard-screen .hero {
+      margin-top: 78px;
+      color: #050d1c;
+      font-size: var(--text-page-title);
+      line-height: 1.5;
+    }
+
+    .keyboard-screen .quick-row {
+      left: 0;
+      right: 0;
+      bottom: 492px;
+      padding: 0 var(--page-margin);
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 1;
+    }
+
+    .keyboard-screen .quick-row::-webkit-scrollbar { display: none; }
+
+    .keyboard-screen .quick {
+      flex: 0 0 auto;
+      height: 32px;
+      background: rgba(255,255,255,.72);
+    }
+
+    .keyboard-screen .composer {
+      position: absolute;
+      left: var(--page-margin);
+      right: var(--page-margin);
+      bottom: 350px;
+      width: auto;
+      margin: 0;
+      min-height: 128px;
+      padding: 14px 12px 10px;
+      z-index: 3;
+    }
+
+    .keyboard-screen .composer-input {
+      min-height: 44px;
+      max-height: 72px;
+    }
+
+    .cursor {
+      border-left: 2px solid #5360ff;
+      padding-left: 2px;
+    }
+
+    .keyboard {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 324px;
+      background: #d9dde3;
+      border-radius: 26px 26px 0 0;
+      padding: 13px 8px 0;
+      overflow: hidden;
+    }
+
+    .suggestions {
+      height: 40px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr) 24px;
+      align-items: center;
+      text-align: center;
+      font-size: 22px;
+      color: #000;
+    }
+
+    .key-row {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 10px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .key-row:nth-of-type(2) { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .key-row:nth-of-type(3) {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      padding: 0 24px;
+    }
+    .key-row:nth-of-type(4) {
+      grid-template-columns: 48px repeat(7, minmax(0, 1fr)) 48px;
+    }
+    .key-row:nth-of-type(5) {
+      grid-template-columns: 48px 48px minmax(0, 1fr) 94px;
+    }
+
+    .key {
+      height: 45px;
+      min-width: 0;
+      width: 100%;
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: #000;
+      box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    }
+
+    .key.wide { min-width: 48px; font-size: 20px; }
+    .key.space { min-width: 0; color: #c7cbd1; font-size: 18px; justify-content: end; padding-right: 12px; }
+    .key.enter { min-width: 0; font-size: 28px; }
+
+    .keyboard-home {
+      height: 24px;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      padding-bottom: 6px;
+    }
+
+    .keyboard-home::before {
+      content: "";
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: #111;
+      opacity: .95;
+    }
+
+    .login-gate {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .login-gate.active {
+      display: block;
+    }
+
+    .login-bg {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 300px;
+      background:
+        radial-gradient(circle at 50% 60%, rgba(130,143,255,.13), transparent 42%),
+        linear-gradient(180deg, #eef1ff 0%, #f5f7ff 73%, rgba(255,255,255,0) 74%);
+      overflow: hidden;
+    }
+
+    .login-bg::before,
+    .login-bg::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 64px;
+      width: 520px;
+      height: 520px;
+      border: 1px solid rgba(204,212,235,.38);
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+
+    .login-bg::after {
+      top: 122px;
+      width: 360px;
+      height: 360px;
+      opacity: .75;
+    }
+
+    .login-swoop {
+      position: absolute;
+      top: 257px;
+      left: -18%;
+      width: 136%;
+      height: 112px;
+      border-radius: 50% 50% 0 0;
+      background: #fff;
+    }
+
+    .login-top {
+      position: relative;
+      z-index: 2;
+      height: 58px;
+      padding: 25px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: var(--text-status);
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .login-close {
+      width: 34px;
+      height: 34px;
+      margin-top: -9px;
+      display: grid;
+      place-items: center;
+      color: #151c2b;
+      border-radius: 50%;
+      background: rgba(255,255,255,.66);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-close .ui-icon {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.3;
+    }
+
+    .float-app {
+      position: absolute;
+      z-index: 1;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(56,68,102,.08);
+    }
+
+    .float-app .ui-icon {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.35;
+    }
+
+    .float-app.doc { left: 78px; top: 61px; background: #b8a6ff; transform: scale(.8); opacity: .78; }
+    .float-app.table { right: 82px; top: 63px; background: #70d89e; transform: scale(.82); }
+    .float-app.file { left: 48px; top: 151px; background: #ffc34d; }
+    .float-app.ppt { right: 50px; top: 141px; background: #ff6377; }
+    .float-app.note { left: 50%; top: 90px; width: 60px; height: 60px; background: #5360ff; transform: translateX(-50%); }
+
+    .login-content {
+      position: relative;
+      z-index: 2;
+      height: calc(100% - 58px);
+      padding: 112px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .skywork-mark {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      background: #030918;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 24px rgba(4,9,24,.12);
+    }
+
+    .skywork-mark::before {
+      content: "";
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: conic-gradient(from 45deg, #16f1cc 0 34%, transparent 34% 52%, #5860ff 52% 84%, transparent 84%);
+      transform: rotate(-2deg);
+    }
+
+    .login-title {
+      margin: 28px 0 6px;
+      font-size: 29px;
+      line-height: 1.18;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .login-subtitle {
+      margin: 0 0 74px;
+      color: #8b93a1;
+      font-size: var(--text-callout);
+      line-height: 1.45;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .login-actions {
+      width: 100%;
+      display: grid;
+      gap: 14px;
+    }
+
+    .login-primary {
+      height: 54px;
+      border-radius: 14px;
+      background: #020918;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: var(--text-title);
+      font-weight: 400;
+      box-shadow: 0 5px 12px rgba(2,9,24,.08);
+    }
+
+    .login-primary .ui-icon,
+    .login-mail .ui-icon {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.15;
+    }
+
+    .google-g {
+      font-size: 23px;
+      line-height: 1;
+      font-weight: 600;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(90deg, #4285f4 0 25%, #34a853 25% 50%, #fbbc05 50% 75%, #ea4335 75%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-divider {
+      width: 188px;
+      margin: 54px 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+      color: #aab1bd;
+      font-size: var(--text-body);
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: "";
+      height: 1px;
+      background: #c7cbd3;
+    }
+
+    .login-socials {
+      display: flex;
+      justify-content: center;
+      gap: 46px;
+      align-items: center;
+    }
+
+    .login-social {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 13px);
+      grid-template-rows: repeat(2, 13px);
+      gap: 2px;
+    }
+
+    .ms-grid i:nth-child(1) { background: #f25022; }
+    .ms-grid i:nth-child(2) { background: #7fba00; }
+    .ms-grid i:nth-child(3) { background: #00a4ef; }
+    .ms-grid i:nth-child(4) { background: #ffb900; }
+
+    .login-facebook {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #1877f2;
+      color: #fff;
+      display: grid;
+      place-items: end center;
+      font-size: 28px;
+      line-height: 28px;
+      font-weight: 700;
+      font-family: Arial, sans-serif;
+    }
+
+    .login-mail {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #020918;
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .login-terms {
+      margin-top: auto;
+      color: #9aa1ad;
+      font-size: var(--text-caption);
+      line-height: 1.6;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .login-terms b {
+      color: #333b49;
+      font-weight: 400;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-height: 760px) {
+      :root { --tabbar-h: 82px; }
+
+      .status {
+        height: 50px;
+        padding-top: 24px;
+      }
+
+      .topbar {
+        height: 66px;
+        padding-top: 14px;
+      }
+
+      .brand {
+        font-size: var(--text-brand);
+      }
+
+      .hero {
+        margin-top: 68px;
+        font-size: var(--text-page-title);
+        line-height: 1.32;
+      }
+
+      .composer {
+        min-height: 112px;
+        padding-top: 15px;
+      }
+
+      .composer.placeholder-small {
+        margin-top: 22px;
+      }
+
+      .placeholder {
+        font-size: var(--text-callout);
+      }
+
+      .category-grid {
+        margin-top: 26px;
+        gap: 17px 28px;
+      }
+
+      .cat .circle {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 7px;
+        font-size: var(--text-title);
+      }
+
+      .cat span {
+        font-size: var(--text-caption);
+      }
+
+      .tabbar {
+        padding-top: 17px;
+      }
+
+      .voice-header {
+        height: 136px;
+        padding-top: 24px;
+      }
+
+      .simple-page .title-row {
+        height: 104px;
+        padding-top: 24px;
+      }
+
+      .floating-create {
+        bottom: calc(var(--tabbar-h) + 14px);
+      }
+
+      .empty {
+        top: 340px;
+      }
+
+      .profile .title-row {
+        height: 92px;
+      }
+
+      .avatar-row {
+        margin-bottom: 18px;
+      }
+
+      .login-bg { height: 252px; }
+      .login-swoop { top: 218px; height: 88px; }
+      .login-content { padding-top: 74px; }
+      .skywork-mark { width: 78px; height: 78px; border-radius: 19px; }
+      .login-title { margin-top: 22px; font-size: 25px; }
+      .login-subtitle { margin-bottom: 44px; }
+      .login-divider { margin: 34px 0 22px; }
+    }
+
+    /* ── Image dialog ─────────────────────────────────── */
+    .doc-logo.img-logo { background: #ffa600; }
+    .doc-logo.img-logo::before { display: none; }
+
+    .gen-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 28% 68%, rgba(65,155,45,.32) 0%, transparent 46%),
+        radial-gradient(ellipse at 68% 32%, rgba(200,110,18,.24) 0%, transparent 42%),
+        radial-gradient(ellipse at 60% 55%, rgba(55,90,240,.2) 0%, transparent 44%),
+        linear-gradient(158deg, #170826 0%, #0b1530 46%, #1e0d10 100%);
+    }
+
+    .gen-image > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-card {
+      margin-top: 18px;
+      margin-bottom: 12px;
+      background: #f8f9fb;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #f0f1f4;
+    }
+
+    .img-card-foot {
+      padding: 10px 10px 4px;
+    }
+
+    .img-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-meta);
+      color: #9aa2ae;
+      margin-bottom: 8px;
+    }
+
+    .img-badge {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: rgba(255,166,0,.12);
+      color: #d08000;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .msg-skill-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 5px;
+    }
+
+    .msg-skill-row .selected-skill { pointer-events: none; opacity: .85; }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.8 4.2 8.4 8.4 4.2 9.8l4.2 1.4 1.4 4.2 1.4-4.2 4.2-1.4-4.2-1.4z"/><path d="M18 13.5 17.2 16l-2.4.8 2.4.8.8 2.4.8-2.4 2.4-.8-2.4-.8z"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></symbol>
+    <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M4 4h16v11H4z"/><path d="M12 15v5"/><path d="M8 20h8"/><path d="m9 11 2-2 2 2 2-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m7 17 4-4 3 3 2-2 3 3"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 5v14M15 5v14"/></symbol>
+    <symbol id="i-podcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M8.5 16a6 6 0 1 1 7 0"/><path d="M6 19a9.5 9.5 0 1 1 12 0"/><path d="M12 14.5V21"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 10v4M12 7v10M16 10v4"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="M12 12 4 7M12 12l8-5M12 12v9"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-5h-4v5H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 3.4-.2-.1a1.8 1.8 0 0 0-2 .1 1.7 1.7 0 0 0-.9 1.6V22H9.3v-.2a1.7 1.7 0 0 0-.9-1.6 1.8 1.8 0 0 0-2-.1l-.2.1-2-3.4.1-.1a1.7 1.7 0 0 0 .3-1.9 1.8 1.8 0 0 0-1.5-1.2H3V10h.2a1.8 1.8 0 0 0 1.5-1.2A1.7 1.7 0 0 0 4.4 7l-.1-.1 2-3.4.2.1a1.8 1.8 0 0 0 2-.1A1.7 1.7 0 0 0 9.4 2h5.2v.2a1.7 1.7 0 0 0 .9 1.6 1.8 1.8 0 0 0 2 .1l.2-.1 2 3.4-.1.1a1.7 1.7 0 0 0-.3 1.9 1.8 1.8 0 0 0 1.5 1.2h.2V14h-.2a1.8 1.8 0 0 0-1.4 1z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 8v8M12 10v4M15 7v10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M8 19h8"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19 5 21l2-7L17.5 3.5a2.1 2.1 0 0 1 3 3z"/><path d="m15 6 3 3"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M7 7 8.5 5h7L17 7h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="m10 14 10-10"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.5 3.5c-.9.1-1.9.7-2.5 1.5-.6.7-1 1.7-.9 2.6 1 0 2-.6 2.6-1.4.6-.8.9-1.7.8-2.7z"/><path d="M19 17.2c-.5 1.1-.8 1.6-1.5 2.6-.9 1.3-2.2 2.8-3.7 2.8-1.4 0-1.7-.9-3.5-.9s-2.2.9-3.5.9c-1.6 0-2.8-1.4-3.7-2.7-2.5-3.7-2.8-8.1-1.2-10.4 1.1-1.6 2.8-2.5 4.4-2.5 1.7 0 2.7.9 4 .9 1.3 0 2.2-.9 4.1-.9 1.4 0 3 .8 4.1 2.1-3.6 2-3 7.1.1 8.1z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+  </svg>
+  <main class="phone" aria-label="Skywork mobile prototype">
+    <section id="loginGate" class="login-gate active" aria-label="登录 Skywork">
+      <div class="login-bg"></div>
+      <div class="login-swoop"></div>
+      <div class="login-top">
+        <span>16:37</span>
+        <button class="login-close" data-close-login aria-label="关闭登录页"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+      </div>
+      <span class="float-app doc"><svg class="ui-icon"><use href="#i-file-text"/></svg></span>
+      <span class="float-app table"><svg class="ui-icon"><use href="#i-table"/></svg></span>
+      <span class="float-app file"><svg class="ui-icon"><use href="#i-image"/></svg></span>
+      <span class="float-app ppt"><svg class="ui-icon"><use href="#i-presentation"/></svg></span>
+      <span class="float-app note"><svg class="ui-icon"><use href="#i-file-text"/></svg></span>
+      <div class="login-content">
+        <div class="skywork-mark" aria-hidden="true"></div>
+        <h1 class="login-title">欢迎来到Skywork</h1>
+        <p class="login-subtitle">一体化AI工作空间，助你高效完成工作</p>
+        <div class="login-actions">
+          <button class="login-primary" data-login-submit><span class="google-g">G</span>使用Google继续</button>
+          <button class="login-primary" data-login-submit><svg class="ui-icon"><use href="#i-apple"/></svg>使用Apple继续</button>
+        </div>
+        <div class="login-divider">或</div>
+        <div class="login-socials" aria-label="其他登录方式">
+          <button class="login-social" data-login-submit aria-label="使用 Microsoft 继续"><span class="ms-grid"><i></i><i></i><i></i><i></i></span></button>
+          <button class="login-social" data-login-submit aria-label="使用 Facebook 继续"><span class="login-facebook">f</span></button>
+          <button class="login-social" data-login-submit aria-label="使用邮箱继续"><span class="login-mail"><svg class="ui-icon"><use href="#i-mail"/></svg></span></button>
+        </div>
+        <p class="login-terms">注册即表示同意我们的 <b>服务条款</b> 和 <b>隐私协议</b></p>
+      </div>
+    </section>
+
+    <section id="home" class="screen home active">
+      <div class="status"><span>11:45</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="topbar">
+        <div class="brand"><button class="icon-btn" data-tab="projects" data-require-login aria-label="查看全部项目"><svg class="ui-icon ui-icon-lg"><use href="#i-menu"/></svg></button><span>Skywork</span></div>
+        <div style="display:flex; gap:17px; align-items:center"><button class="plan-pill" data-require-login>Free <span>|</span> <b>升级</b></button><button class="icon-btn notification" data-require-login aria-label="通知"><svg class="ui-icon ui-icon-lg"><use href="#i-bell"/></svg></button></div>
+      </div>
+      <h1 class="hero">生成可直接交付的成果</h1>
+      <p class="hero-sub">从一句需求开始，完成 PPT、文档、视频脚本和分析报告</p>
+      <section class="suggest-section" aria-label="建议">
+        <div class="suggest-title"><span>建议</span><button class="suggest-close" data-close-suggest aria-label="关闭建议"><svg class="ui-icon"><use href="#i-x"/></svg></button></div>
+        <div class="suggest-scroll">
+          <button class="suggest-card" data-template-prompt="创建一份完整专业的产品发布幻灯片" data-skill="PPT">
+            <span class="suggest-preview"><svg class="ui-icon"><use href="#i-presentation"/></svg></span>
+            <span class="suggest-copy"><h3>创建幻灯片</h3><p>一键提示，生成完整专业幻灯片</p><span class="skill-tag">PPT Skill</span></span>
+          </button>
+          <button class="suggest-card" data-template-prompt="生成一个短视频脚本，包含口播稿、分镜和拍摄建议" data-skill="视频">
+            <span class="suggest-preview"><svg class="ui-icon"><use href="#i-video"/></svg></span>
+            <span class="suggest-copy"><h3>生成视频脚本</h3><p>口播稿、分镜和拍摄建议</p><span class="skill-tag">视频 Skill</span></span>
+          </button>
+          <button class="suggest-card" data-template-prompt="整理资料并生成一份结构化分析报告" data-skill="文档">
+            <span class="suggest-preview"><svg class="ui-icon"><use href="#i-file-text"/></svg></span>
+            <span class="suggest-copy"><h3>整理资料成报告</h3><p>上传资料，输出结构化报告</p><span class="skill-tag">文档 Skill</span></span>
+          </button>
+        </div>
+      </section>
+      <div class="composer placeholder-small" data-focus-input role="button" tabindex="0">
+        <div class="selected-skills" data-selected-skills></div>
+        <textarea class="composer-input" data-prompt-input rows="2" placeholder="询问任何问题，创作任何内容" aria-label="输入问题或需求"></textarea>
+        <div class="composer-actions">
+          <div class="left-actions"><button class="round-plus" data-open-source data-require-login aria-label="添加资源"><svg><use href="#i-plus"/></svg></button><button class="skill-select" data-skill-select><svg class="ui-icon"><use href="#i-zap"/></svg>Skill</button></div>
+          <div class="right-actions"><button class="mic" data-require-login aria-label="语音"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg></button><button class="send" data-send-message><svg class="ui-icon"><use href="#i-send"/></svg></button></div>
+        </div>
+      </div>
+      <div class="category-grid">
+        <button class="cat" data-require-login><span class="circle" style="background:#3588ff"><svg class="ui-icon"><use href="#i-sparkles"/></svg></span><span>通用</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#5360ff"><svg class="ui-icon"><use href="#i-file-text"/></svg></span><span>文档</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#ff5570"><svg class="ui-icon"><use href="#i-presentation"/></svg></span><span>PPT</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#ffa600"><svg class="ui-icon"><use href="#i-image"/></svg></span><span>图片</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#ff6818"><svg class="ui-icon"><use href="#i-message"/></svg></span><span>聊天</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#ef3ed7"><svg class="ui-icon"><use href="#i-video"/></svg></span><span>视频</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#2ccb64"><svg class="ui-icon"><use href="#i-table"/></svg></span><span>表格</span></button>
+        <button class="cat" data-require-login><span class="circle" style="background:#0fc5aa"><svg class="ui-icon"><use href="#i-podcast"/></svg></span><span>播客</span></button>
+      </div>
+      <nav class="tabbar">
+        <button class="tab active" data-tab="home"><span class="tab-bg"><svg class="ui-icon"><use href="#i-home"/></svg></span></button>
+        <button class="tab" data-tab="voice"><svg class="ui-icon"><use href="#i-audio"/></svg></button>
+        <button class="tab" data-tab="profile"><svg class="ui-icon"><use href="#i-user"/></svg></button>
+      </nav>
+    </section>
+
+    <section id="voice" class="screen simple-page">
+      <div class="status"><span>11:45</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="voice-header">
+        <div class="voice-headline"><span>语音纪要</span><button class="device" data-require-login><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg>添加设备</button></div>
+        <button class="filter">全部录音 <i class="chev-down"></i></button>
+      </div>
+      <button class="list-card auth-only" data-open-dialog>
+        <div class="list-title"><svg class="ui-icon"><use href="#i-sparkles"/></svg>How to Use VoiceNotes in Skywork</div>
+        <div class="list-meta">04-29 18:35&nbsp;&nbsp;I&nbsp;&nbsp;2m</div>
+      </button>
+      <div class="anonymous-empty">暂无录音</div>
+      <div class="no-more">暂无更多</div>
+      <button class="floating-create" data-require-login><svg class="create-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建</button>
+      <nav class="tabbar">
+        <button class="tab" data-tab="home"><svg class="ui-icon"><use href="#i-home"/></svg></button>
+        <button class="tab active" data-tab="voice"><span class="tab-bg"><svg class="ui-icon"><use href="#i-audio"/></svg></span></button>
+        <button class="tab" data-tab="profile"><svg class="ui-icon"><use href="#i-user"/></svg></button>
+      </nav>
+    </section>
+
+    <section id="kb" class="screen simple-page">
+      <div class="status"><span>11:45</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="title-row"><span>知识库</span><button class="kb-add" data-require-login><svg class="ui-icon ui-icon-lg"><use href="#i-plus"/></svg></button></div>
+      <div class="empty"><div class="empty-art"><div class="blob"><span></span></div></div>暂无文件，请上传</div>
+      <nav class="tabbar">
+        <button class="tab" data-tab="home"><svg class="ui-icon"><use href="#i-home"/></svg></button>
+        <button class="tab" data-tab="voice"><svg class="ui-icon"><use href="#i-audio"/></svg></button>
+        <button class="tab active" data-tab="profile"><span class="tab-bg"><svg class="ui-icon"><use href="#i-user"/></svg></span></button>
+      </nav>
+    </section>
+
+    <section id="profile" class="screen simple-page">
+      <div class="status"><span>11:45</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="profile">
+        <div class="title-row"><span>个人中心</span><button class="icon-btn" data-require-login aria-label="设置"><svg class="ui-icon"><use href="#i-settings"/></svg></button></div>
+        <div class="avatar-row auth-only"><span class="avatar"></span><span>wendydu0803</span></div>
+        <div class="avatar-row anon-only"><span class="avatar"></span><span>未登录</span></div>
+        <button class="profile-card anon-only" data-open-login><span><h3>注册或登录</h3><p>登录后同步项目、资产和创作记录</p></span><span class="chevron">›</span></button>
+        <div class="membership auth-only">
+          <h2>Free</h2><p>升级会员，解锁更多福利</p><button class="upgrade" data-require-login>升级</button>
+        </div>
+        <div class="usage-card auth-only">
+          <div class="usage-head"><span><svg class="ui-icon ui-icon-sm"><use href="#i-audio"/></svg>语音纪要</span><span data-require-login>立即体验 ›</span></div>
+          <div class="bar"></div>
+          <div class="remaining">剩余<strong style="color:#1d2530">300</strong>/300分钟 ⓘ</div>
+          <div class="subscribe">订阅以获得无限使用 〉</div>
+        </div>
+        <button class="profile-card auth-only" data-require-login><span><h3>Skywork Note</h3><p>录音即文档，开口即交付</p></span><span class="mini-product"><span class="box"></span></span></button>
+        <button class="profile-card" data-require-login><span class="task-title"><span class="task-icon"><svg class="ui-icon"><use href="#i-clock"/></svg></span><h3>定时任务</h3></span><span class="chevron">›</span></button>
+        <button class="profile-card" data-require-login data-auth-tab="kb"><span class="task-title"><span class="task-icon"><svg class="ui-icon"><use href="#i-box"/></svg></span><h3>知识库</h3></span><span class="chevron">›</span></button>
+      </div>
+      <nav class="tabbar">
+        <button class="tab" data-tab="home"><svg class="ui-icon"><use href="#i-home"/></svg></button>
+        <button class="tab" data-tab="voice"><svg class="ui-icon"><use href="#i-audio"/></svg></button>
+        <button class="tab active" data-tab="profile"><span class="tab-bg"><svg class="ui-icon"><use href="#i-user"/></svg></span></button>
+      </nav>
+    </section>
+
+    <section id="projects" class="screen project-top">
+      <div class="status"><span>11:46</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="topbar"><button class="icon-btn" data-tab="home"><svg class="ui-icon ui-icon-lg"><use href="#i-chevron-left"/></svg></button><span>项目</span></div>
+      <div class="project-card auth-only" data-open-dialog>
+        <div class="doc-logo"><span><svg class="ui-icon"><use href="#i-file-text"/></svg></span></div>
+        <div>
+          <div class="project-title">Skywork 语音笔记使用指南</div>
+          <div class="project-meta"><span class="mini-pill"><svg class="ui-icon ui-icon-sm"><use href="#i-folder"/></svg>1</span><span class="mini-pill"><svg class="ui-icon ui-icon-sm"><use href="#i-note"/></svg>1</span></div>
+        </div>
+        <div><div class="project-more">...</div><div class="project-time">刚刚</div></div>
+      </div>
+      <div class="project-card auth-only" data-tab="dialogImage">
+        <div class="doc-logo img-logo"><span><svg class="ui-icon"><use href="#i-image"/></svg></span></div>
+        <div>
+          <div class="project-title">绿巨人与雷神史诗对决</div>
+          <div class="project-meta"><span class="mini-pill"><svg class="ui-icon ui-icon-sm"><use href="#i-image"/></svg>1</span></div>
+        </div>
+        <div><div class="project-more">...</div><div class="project-time">刚刚</div></div>
+      </div>
+      <div class="anonymous-empty">暂无项目</div>
+      <div class="no-more" style="margin-top:42px">暂无更多</div>
+      <button class="floating-create" data-require-login data-auth-tab="keyboardView" style="bottom:43px;min-width:184px"><svg class="create-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>开始新任务</button>
+    </section>
+
+    <section id="keyboardView" class="screen home keyboard-screen">
+      <div class="status"><span>11:46</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="topbar"><button class="icon-btn" data-tab="home"><svg class="ui-icon ui-icon-lg"><use href="#i-chevron-left"/></svg></button><button class="plan-pill" data-require-login>Free <span>|</span> <b>升级</b></button></div>
+      <h1 class="hero">生成可直接交付的成果</h1>
+      <div class="quick-row">
+        <button class="quick"><b><svg class="ui-icon"><use href="#i-file-text"/></svg></b>文档</button><button class="quick"><b><svg class="ui-icon"><use href="#i-presentation"/></svg></b>PPT</button><button class="quick"><b><svg class="ui-icon"><use href="#i-image"/></svg></b>图片</button><button class="quick"><b><svg class="ui-icon"><use href="#i-message"/></svg></b>聊天</button><button class="quick"><b><svg class="ui-icon"><use href="#i-video"/></svg></b>视频</button><button class="quick"><b><svg class="ui-icon"><use href="#i-table"/></svg></b>表格</button><button class="quick"><b><svg class="ui-icon"><use href="#i-podcast"/></svg></b>播客</button>
+      </div>
+      <div class="composer">
+        <div class="selected-skills" data-selected-skills></div>
+        <textarea class="composer-input" data-prompt-input rows="2" placeholder="询问任何问题，创作任何内容" aria-label="输入问题或需求"></textarea>
+        <div class="composer-actions">
+          <div class="left-actions"><button class="round-plus" data-open-source data-require-login aria-label="添加资源"><svg><use href="#i-plus"/></svg></button><button class="skill-select" data-skill-select><svg class="ui-icon"><use href="#i-zap"/></svg>Skill</button></div>
+          <div class="right-actions"><button class="mic" data-require-login aria-label="语音"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg></button><button class="send" data-send-message><svg class="ui-icon"><use href="#i-send"/></svg></button></div>
+        </div>
+      </div>
+      <div class="keyboard">
+        <div class="suggestions"><span>我</span><span>你</span><span>好</span><span>是</span><span>不</span><span>这</span><span>那</span><span>在</span><span>嗯</span><span>⌄</span></div>
+        <div class="key-row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+        <div class="key-row"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+        <div class="key-row"><span class="key wide">⇧</span><span class="key">z</span><span class="key">x</span><span class="key">c</span><span class="key">v</span><span class="key">b</span><span class="key">n</span><span class="key">m</span><span class="key wide">⌫</span></div>
+        <div class="key-row"><span class="key wide">123</span><span class="key wide">☻</span><span class="key space">拼</span><span class="key enter">↩</span></div>
+        <div class="keyboard-home"></div>
+      </div>
+    </section>
+
+    <section id="dialog" class="screen dialog">
+      <div class="status"><span>11:46</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="topbar"><button class="icon-btn" data-tab="projects"><svg class="ui-icon ui-icon-lg"><use href="#i-chevron-left"/></svg></button><span>Skywork 语音笔记使用指南</span><div class="dialog-tools"><button data-require-login aria-label="引用资源"><svg class="ui-icon"><use href="#i-link"/></svg></button><button data-require-login aria-label="项目文件"><svg class="ui-icon"><use href="#i-folder"/></svg></button><button data-require-login aria-label="分享项目"><svg class="ui-icon"><use href="#i-external"/></svg></button></div></div>
+      <div class="dialog-content">
+        <div class="dialog-user-message hidden" data-dialog-user-message>生成一份ppt</div>
+        <div class="dialog-login-card" data-dialog-login-card>
+          <div class="login-warning-title"><span class="warning-dot">!</span><span>登录后解锁更多功能</span></div>
+          <button class="warning-login" data-open-login>注册或登录</button>
+        </div>
+        <div class="dialog-result" data-dialog-result>
+          <p>2.<strong>管理与回顾录音</strong> — 录音列表、重命名、详情页</p>
+          <p>3.<strong>转录与摘要生成</strong> — 99 种语言、多语种识别、模板选择</p>
+          <p>4.<strong>多轮对话</strong> — 摘要生成后的进一步转化输出</p>
+          <p>5.<strong>总结</strong> — 整体价值定位</p>
+          <p>如需调整翻译措辞、排版样式，或导出为 Word 文档，告诉我即可。</p>
+          <div class="file-card">
+            <div class="file-head"><div class="file-doc">DOC</div><div><div class="file-title">Skywork语音纪要转录指南</div><div class="file-meta">V1&nbsp;&nbsp; 5.9KB</div></div><button class="file-open">↗</button></div>
+            <div class="preview"><h4>Skywork 语音纪要使用指南</h4><small>音频指南转录稿 · 中文翻译版</small><div class="preview-box"><strong style="color:#4385ff">· 简介</strong><br>大家好。在这段简短的音频指南中，我将一步一步带大家了解如何使用 Skywork 语音纪要功能。</div></div>
+            <div class="file-actions"><button class="action" data-require-login><svg class="ui-icon"><use href="#i-undo"/></svg></button><button class="action" data-require-login><svg class="ui-icon"><use href="#i-box"/></svg></button><button class="action" data-require-login style="background:#f0ecff;color:#6c59ff"><svg class="ui-icon"><use href="#i-file-text"/></svg></button><button class="action download" data-require-login><svg class="ui-icon"><use href="#i-download"/></svg>下载</button></div>
+          </div>
+        </div>
+        <div class="dialog-followups" data-dialog-followups></div>
+      </div>
+      <div class="quick-row">
+        <button class="quick" data-template-prompt="为这篇文档生成一个专业封面图" data-skill="图片"><b><svg class="ui-icon"><use href="#i-image"/></svg></b>生成封面<span class="skill-tag"><svg class="ui-icon"><use href="#i-zap"/></svg>图片</span></button><button class="quick" data-template-prompt="将这篇文档转换为PPT格式，保留结构和要点" data-skill="PPT"><b><svg class="ui-icon"><use href="#i-presentation"/></svg></b>转成PPT<span class="skill-tag"><svg class="ui-icon"><use href="#i-zap"/></svg>PPT</span></button><button class="quick" data-template-prompt="将这篇文档整理成一封专业的邮件，附上正文摘要"><b><svg class="ui-icon"><use href="#i-mail"/></svg></b>邮件发送</button><button class="quick" data-template-prompt="优化这篇文档的排版格式，使其更专业易读"><b><svg class="ui-icon"><use href="#i-pen"/></svg></b>优化格式</button>
+      </div>
+      <div class="composer bottom-composer">
+        <div class="selected-skills" data-selected-skills></div>
+        <textarea class="composer-input" data-prompt-input rows="2" placeholder="您可以继续与我对话，或创作新的内容" aria-label="继续输入内容"></textarea>
+        <div class="composer-actions">
+          <div class="left-actions"><button class="round-plus" data-open-source data-require-login aria-label="添加资源"><svg><use href="#i-plus"/></svg></button><button class="skill-select" data-skill-select><svg class="ui-icon"><use href="#i-zap"/></svg>Skill</button></div>
+          <div class="right-actions"><button class="mic" data-require-login aria-label="语音"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg></button><button class="send" data-send-message><svg class="ui-icon"><use href="#i-send"/></svg></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dialogImage" class="screen dialog">
+      <div class="status"><span>11:46</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">74</span></span></div>
+      <div class="topbar"><button class="icon-btn" data-tab="projects"><svg class="ui-icon ui-icon-lg"><use href="#i-chevron-left"/></svg></button><span>绿巨人与雷神史诗对决</span><div class="dialog-tools"><button data-require-login aria-label="引用资源"><svg class="ui-icon"><use href="#i-link"/></svg></button><button data-require-login aria-label="项目文件"><svg class="ui-icon"><use href="#i-folder"/></svg></button><button data-require-login aria-label="分享项目"><svg class="ui-icon"><use href="#i-external"/></svg></button></div></div>
+      <div class="dialog-content">
+        <div class="msg-skill-row"><button class="selected-skill"><svg class="ui-icon"><use href="#i-zap"/></svg>图片</button></div>
+        <div class="dialog-user-message" style="margin-bottom:22px">绿巨人与雷神在一座被摧毁的城市中战斗，绿巨人不断砸毁建筑物，雷神则从天空召唤闪电，电影级动作场面，超写实，4K。</div>
+        <div class="dialog-result">
+          <p>我已经为您生成了绿巨人与雷神在废墟城市中激战的图片。这张图片展示了绿巨人砸毁建筑物的震撼力量，以及雷神从天空中召唤闪电的电影级动作场面，具有超写实的4K画质。</p>
+          <div class="img-card">
+            <!-- 将图片文件放入 uploads/hulk-thor.jpg 即可显示 -->
+            <div class="gen-image"><img src="uploads/hulk-thor.jpg" alt="绿巨人与雷神对决" onerror="this.style.display='none'"></div>
+            <div class="img-card-foot">
+              <div class="img-card-meta"><span>05-07 · 图片生成</span><span class="img-badge">4K · 超写实</span></div>
+              <div class="file-actions"><button class="action" data-require-login><svg class="ui-icon"><use href="#i-undo"/></svg></button><button class="action" data-require-login><svg class="ui-icon"><use href="#i-box"/></svg></button><button class="action download" data-require-login><svg class="ui-icon"><use href="#i-download"/></svg>下载</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-row">
+        <button class="quick" data-template-prompt="将这张图片生成一段电影级动作短视频" data-skill="视频"><b><svg class="ui-icon"><use href="#i-video"/></svg></b>生成视频<span class="skill-tag"><svg class="ui-icon"><use href="#i-zap"/></svg>视频</span></button><button class="quick" data-template-prompt="将这张图片调整为竖版9:16比例"><b><svg class="ui-icon"><use href="#i-image"/></svg></b>调整比例</button><button class="quick" data-template-prompt="将这张图片修改为水墨画风格，保留构图和人物姿态"><b><svg class="ui-icon"><use href="#i-pen"/></svg></b>修改风格</button><button class="quick" data-template-prompt="以这张图片为参考，生成一张新的相似风格图片" data-skill="图片"><b><svg class="ui-icon"><use href="#i-sparkles"/></svg></b>以图生图<span class="skill-tag"><svg class="ui-icon"><use href="#i-zap"/></svg>图片</span></button><button class="quick" data-template-prompt="对这张图片进行AI高清放大，提升细节至8K分辨率"><b><svg class="ui-icon"><use href="#i-zap"/></svg></b>高清放大</button>
+      </div>
+      <div class="composer bottom-composer">
+        <div class="selected-skills" data-selected-skills></div>
+        <textarea class="composer-input" data-prompt-input rows="2" placeholder="您可以继续与我对话，或创作新的内容" aria-label="继续输入内容"></textarea>
+        <div class="composer-actions">
+          <div class="left-actions"><button class="round-plus" data-open-source data-require-login aria-label="添加资源"><svg><use href="#i-plus"/></svg></button><button class="skill-select" data-skill-select><svg class="ui-icon"><use href="#i-zap"/></svg>Skill</button></div>
+          <div class="right-actions"><button class="mic" data-require-login aria-label="语音"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg></button><button class="send" data-send-message><svg class="ui-icon"><use href="#i-send"/></svg></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loginRequired" class="screen login-required">
+      <div class="status"><span>16:40</span><span class="ios-status-right"><span class="ios-signal"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5a11 11 0 0 1 14 0"/><path d="M8.5 13a6 6 0 0 1 7 0"/><path d="M12 17h.01"/></svg><span class="ios-battery">42</span></span></div>
+      <div class="topbar">
+        <button class="icon-btn" data-tab="home" aria-label="返回首页"><svg class="ui-icon ui-icon-lg"><use href="#i-menu"/></svg></button>
+        <span class="login-required-title">超级智能体</span>
+        <div class="login-required-actions">
+          <button class="login-chip" data-open-login aria-label="新建"><svg class="ui-icon"><use href="#i-plus"/></svg></button>
+          <button class="login-chip" data-open-login aria-label="更多">...</button>
+          <button class="icon-btn" data-tab="home" aria-label="关闭"><svg class="ui-icon"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="user-bubble" data-user-bubble>生成一份ppt</div>
+      <div class="login-warning">
+        <div class="login-warning-title"><span class="warning-dot">!</span><span>登录后解锁更多功能</span></div>
+        <button class="warning-login" data-open-login>注册或登录</button>
+      </div>
+    </section>
+
+    <div id="drawer" class="drawer" aria-hidden="true">
+      <aside class="drawer-panel">
+        <div class="drawer-title"><span>项目</span><button data-tab="projects">查看全部</button></div>
+        <div class="drawer-search">搜索项目</div>
+        <div class="drawer-section">最近项目</div>
+        <button class="drawer-item auth-only" data-open-dialog><span class="drawer-doc"></span><span>Skywork 语音笔记使用指南</span></button>
+        <button class="drawer-item auth-only" data-tab="dialogImage"><span class="drawer-doc" style="background:#ffa600"></span><span>绿巨人与雷神史诗对决</span></button>
+        <div class="drawer-empty anon-only">暂无项目</div>
+      </aside>
+    </div>
+
+    <div id="sourceModal" class="modal" aria-hidden="true">
+      <div class="sheet">
+        <button class="close" data-close-modal></button>
+        <h2>添加资源</h2>
+        <div class="source-grid">
+          <button class="source-tile" data-require-login><span><b><svg class="ui-icon ui-icon-lg"><use href="#i-camera"/></svg></b><br>拍摄</span></button>
+          <button class="source-tile" data-require-login><span><b><svg class="ui-icon ui-icon-lg"><use href="#i-image"/></svg></b><br>相册</span></button>
+          <button class="source-tile" data-require-login><span><b><svg class="ui-icon ui-icon-lg"><use href="#i-upload"/></svg></b><br>本地</span></button>
+        </div>
+        <div class="source-list">
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-audio"/></svg>语音纪要</button>
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-box"/></svg>知识库</button>
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-link"/></svg>链接</button>
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-type"/></svg>文本</button>
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-pen"/></svg>画板</button>
+          <button class="source-row" data-require-login><svg class="ui-icon"><use href="#i-database"/></svg>专业数据</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mcpModal" class="modal" aria-hidden="true">
+      <div class="sheet mcp-sheet">
+        <button class="close" data-close-modal></button>
+        <h2>连接MCP</h2>
+        <div class="connector-card"><div><div class="connector-title"><span class="google-icons">📧 📅 🔺</span>Google Suite</div><div class="connector-desc">授权访问您的Google Workspace套件，包括 Gmail、日历、云端硬盘等</div></div><button class="connect-btn" data-require-login>连接</button></div>
+        <div class="connector-card"><div><div class="connector-title"><span class="google-icons">📧</span>Gmail</div><div class="connector-desc">授权访问您的Gmail，可以检索、阅读和发送电子邮件。</div></div><button class="connect-btn" data-require-login>连接</button></div>
+        <div class="connector-card"><div><div class="connector-title"><span class="google-icons">📅</span>Calendar</div><div class="connector-desc">管理您的Google Calendar事件，查看日程、设置提醒，并自动创建活动</div></div><button class="connect-btn" data-require-login>连接</button></div>
+        <div class="connector-card"><div><div class="connector-title"><span class="google-icons">🔺</span>Drive</div><div class="connector-desc">访问存储在您的Google Drive中的文件，上传文档并共享内容。</div></div><button class="connect-btn" data-require-login>连接</button></div>
+        <div class="connector-card"><div><div class="connector-title"><span class="google-icons">◈</span>Microsoft 365</div><div class="connector-desc">访问您的 Microsoft 365 收件箱，阅读和发送 Outlook 邮件，阅读和创建 Outlook 日历中的事件。</div></div><button class="connect-btn" data-require-login>连接</button></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const phone = document.querySelector('.phone');
+    const loginGate = document.querySelector('#loginGate');
+    const screens = [...document.querySelectorAll('.screen')];
+    const drawer = document.querySelector('#drawer');
+    const modals = [...document.querySelectorAll('.modal')];
+    const promptInputs = [...document.querySelectorAll('[data-prompt-input]')];
+    const selectedSkillHosts = [...document.querySelectorAll('[data-selected-skills]')];
+    const userBubble = document.querySelector('[data-user-bubble]');
+    const dialogUserMessage = document.querySelector('[data-dialog-user-message]');
+    const dialogLoginCard = document.querySelector('[data-dialog-login-card]');
+    const dialogResult = document.querySelector('[data-dialog-result]');
+    const dialogContent = document.querySelector('#dialog .dialog-content');
+    const dialogFollowups = document.querySelector('[data-dialog-followups]');
+    const selectedSkills = new Set();
+
+    function setAuthState(isLoggedIn) {
+      phone.classList.toggle('is-authenticated', isLoggedIn);
+      phone.classList.toggle('is-anonymous', !isLoggedIn);
+    }
+
+    function openLogin() {
+      loginGate.classList.add('active');
+    }
+
+    function closeLoginAsGuest() {
+      setAuthState(false);
+      loginGate.classList.remove('active');
+    }
+
+    function finishLogin() {
+      setAuthState(true);
+      loginGate.classList.remove('active');
+      if (document.querySelector('#dialog.active') && dialogLoginCard?.classList.contains('active')) {
+        dialogLoginCard.classList.remove('active');
+        dialogResult?.classList.remove('hidden');
+      }
+      if (document.querySelector('#loginRequired.active')) show('home');
+    }
+
+    function show(id) {
+      screens.forEach(screen => screen.classList.toggle('active', screen.id === id));
+      drawer.classList.remove('active');
+      modals.forEach(modal => modal.classList.remove('active'));
+    }
+
+    function resizeInput(input) {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 72)}px`;
+    }
+
+    function updateSendStates() {
+      const hasText = promptInputs.some(input => input.value.trim().length > 0);
+      document.querySelectorAll('[data-send-message]').forEach(button => {
+        button.classList.toggle('is-ready', hasText);
+        button.setAttribute('aria-disabled', hasText ? 'false' : 'true');
+      });
+    }
+
+    function setPromptValue(value) {
+      promptInputs.forEach(input => {
+        input.value = value;
+        resizeInput(input);
+      });
+      updateSendStates();
+    }
+
+    function renderSelectedSkills() {
+      const chips = [...selectedSkills].map(skill => `<button class="selected-skill" data-remove-skill="${skill}"><svg class="ui-icon"><use href="#i-zap"/></svg>${skill}</button>`).join('');
+      selectedSkillHosts.forEach(host => {
+        host.innerHTML = chips;
+      });
+    }
+
+    function addSkill(skill) {
+      if (!skill) return;
+      selectedSkills.add(skill);
+      renderSelectedSkills();
+    }
+
+    function cycleSkill() {
+      const options = ['PPT', '文档', '视频', '表格'];
+      const next = options.find(option => !selectedSkills.has(option)) || options[0];
+      addSkill(next);
+    }
+
+    function removeSkill(skill) {
+      selectedSkills.delete(skill);
+      renderSelectedSkills();
+    }
+
+    function getPromptValue() {
+      return promptInputs.find(input => input.value.trim())?.value.trim() || '生成一份ppt';
+    }
+
+    function openExistingDialog() {
+      dialogUserMessage?.classList.add('hidden');
+      dialogLoginCard?.classList.remove('active');
+      dialogResult?.classList.remove('hidden');
+      if (dialogFollowups) dialogFollowups.innerHTML = '';
+      show('dialog');
+    }
+
+    function appendDialogFollowup(prompt) {
+      if (!dialogFollowups) return;
+      const bubble = document.createElement('div');
+      bubble.className = 'dialog-user-message';
+      bubble.textContent = prompt;
+      dialogFollowups.appendChild(bubble);
+    }
+
+    function scrollDialogToBottom() {
+      requestAnimationFrame(() => {
+        if (dialogContent) dialogContent.scrollTop = dialogContent.scrollHeight;
+      });
+    }
+
+    function openDialogFromPrompt() {
+      const prompt = getPromptValue();
+      const isAnonymous = phone.classList.contains('is-anonymous');
+      const isContinuingDialog = document.querySelector('#dialog.active');
+      if (userBubble) userBubble.textContent = prompt;
+      if (isContinuingDialog) {
+        appendDialogFollowup(prompt);
+      } else if (dialogUserMessage) {
+        dialogUserMessage.textContent = prompt;
+        dialogUserMessage.classList.remove('hidden');
+        if (dialogFollowups) dialogFollowups.innerHTML = '';
+      }
+      dialogLoginCard?.classList.toggle('active', isAnonymous);
+      dialogResult?.classList.toggle('hidden', isAnonymous);
+      setPromptValue('');
+      show('dialog');
+      scrollDialogToBottom();
+    }
+
+    function openKeyboard() {
+      const value = getPromptValue() === '生成一份ppt' ? '' : getPromptValue();
+      setPromptValue(value);
+      show('keyboardView');
+      requestAnimationFrame(() => {
+        const activeInput = document.querySelector('#keyboardView [data-prompt-input]');
+        activeInput?.focus();
+      });
+    }
+
+    function appendKeyboardValue(key) {
+      const activeInput = document.querySelector('#keyboardView [data-prompt-input]');
+      if (!activeInput) return;
+      let next = activeInput.value;
+      if (key === '⌫') next = next.slice(0, -1);
+      else if (key === '↩') next += '\n';
+      else if (key === '拼') next += ' ';
+      else if (!['⇧', '123', '☻'].includes(key)) next += key;
+      setPromptValue(next);
+      activeInput.focus();
+    }
+
+    promptInputs.forEach(input => {
+      input.addEventListener('input', event => {
+        setPromptValue(event.target.value);
+      });
+      resizeInput(input);
+    });
+    updateSendStates();
+
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-close-login]')) {
+        closeLoginAsGuest();
+        return;
+      }
+
+      if (event.target.closest('[data-login-submit]')) {
+        finishLogin();
+        return;
+      }
+
+      if (event.target.closest('[data-open-login]')) {
+        openLogin();
+        return;
+      }
+
+      const removableSkill = event.target.closest('[data-remove-skill]');
+      if (removableSkill) {
+        event.stopPropagation();
+        removeSkill(removableSkill.dataset.removeSkill);
+        return;
+      }
+
+      if (event.target.closest('[data-close-suggest]')) {
+        event.target.closest('.suggest-section')?.classList.add('hidden');
+        return;
+      }
+
+      if (event.target.closest('[data-skill-select]')) {
+        event.stopPropagation();
+        cycleSkill();
+        return;
+      }
+
+      const template = event.target.closest('[data-template-prompt]');
+      if (template) {
+        setPromptValue(template.dataset.templatePrompt || '');
+        if (template.dataset.skill) addSkill(template.dataset.skill);
+        // 对话页直接填入底部输入框，不跳键盘视图；其他页面跳到 keyboardView
+        if (!document.querySelector('.screen.dialog.active')) {
+          openKeyboard();
+        }
+        return;
+      }
+
+      if (event.target.closest('[data-send-message]')) {
+        openDialogFromPrompt();
+        return;
+      }
+
+      const key = event.target.closest('.key');
+      if (key && document.querySelector('#keyboardView.active')) {
+        appendKeyboardValue(key.textContent.trim());
+        return;
+      }
+
+      const guarded = event.target.closest('[data-require-login]');
+      if (guarded && phone.classList.contains('is-anonymous')) {
+        event.stopPropagation();
+        modals.forEach(modal => modal.classList.remove('active'));
+        drawer.classList.remove('active');
+        openLogin();
+        return;
+      }
+
+      if (guarded?.dataset.authTab) {
+        show(guarded.dataset.authTab);
+        return;
+      }
+
+      const tab = event.target.closest('[data-tab]');
+      if (tab) show(tab.dataset.tab);
+
+      if (event.target.closest('[data-open-drawer]')) drawer.classList.add('active');
+      if (event.target.closest('[data-open-source]')) {
+        event.stopPropagation();
+        document.querySelector('#sourceModal').classList.add('active');
+        return;
+      }
+      if (event.target.closest('[data-open-mcp]')) {
+        event.stopPropagation();
+        document.querySelector('#mcpModal').classList.add('active');
+        return;
+      }
+      if (event.target.closest('[data-focus-input]')) {
+        openKeyboard();
+        return;
+      }
+      if (event.target.closest('[data-open-dialog]')) openExistingDialog();
+      if (event.target.closest('[data-close-modal]')) modals.forEach(modal => modal.classList.remove('active'));
+      if (event.target === drawer) drawer.classList.remove('active');
+      if (event.target.classList.contains('modal')) event.target.classList.remove('active');
+    });
+  </script>
+</body>
+</html>
